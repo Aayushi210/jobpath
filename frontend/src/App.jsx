@@ -9,6 +9,8 @@ import Setup from './pages/Setup'
 import Roadmap from './pages/Roadmap'
 import JobFinder from './pages/JobFinder'
 import AIHelper from './pages/AIHelper'
+import Career from './pages/Career'
+import Community from './pages/Community'
 
 export default function App() {
   const [user, setUser] = useState(null)
@@ -57,6 +59,8 @@ export default function App() {
         {user ? (
           <nav aria-label="Main">
             <NavLink to="/app" end>Board</NavLink>
+            <NavLink to="/app/career">Career plan</NavLink>
+            <NavLink to="/app/community">Community</NavLink>
             <NavLink to="/app/search">Search job sites</NavLink>
             <NavLink to="/app/writing">Writing help</NavLink>
             <NavLink to="/app/guide">Guide</NavLink>
@@ -73,6 +77,8 @@ export default function App() {
         <Route path="/signup" element={user ? <Navigate to={home} /> : <Auth key="signup" mode="signup" onAuth={onAuth} />} />
         <Route path="/app" element={page(hunt?.setup_done ? <Board hunt={hunt} setHunt={setHunt} /> : <Navigate to="/app/setup" />)} />
         <Route path="/app/setup" element={page(<Setup hunt={hunt} setHunt={setHunt} email={user?.email} onDeleted={logout} />)} />
+        <Route path="/app/career" element={page(<Career hunt={hunt} setHunt={setHunt} />)} />
+        <Route path="/app/community" element={page(<Community />)} />
         <Route path="/app/search" element={page(<JobFinder hunt={hunt} />)} />
         <Route path="/app/writing" element={page(<AIHelper hunt={hunt} />)} />
         <Route path="/app/guide" element={page(<Roadmap />)} />

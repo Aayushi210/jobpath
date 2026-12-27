@@ -42,6 +42,13 @@ By default only jobs posted in the last 24 hours are added (3 or 7 days can be c
 `backend/app/matching.py`: a job must pass location, experience, pay and exclude rules, resemble one of the chosen roles, and reach the match level (45% title, 55% skills). Unstated pay or experience is noted on the card, not rejected.
 Skills and roles live in `backend/app/skills.py`; add to those lists to cover more professions.
 
+## Career plan and community
+Upload a resume, choose a target role (or paste a job description), and JobPath gives a score, the missing skills and a week-by-week plan with free lessons and mini projects.
+- **Score out of 100** (`backend/app/career.py`): must-have skills 50, extra skills 20, experience 10, resume quality 20. A skill shown in a line about real work counts 1, a finished mini project 0.8, a listed or related skill 0.6. No AI is involved, so the same resume always scores the same.
+- **Learning content** (`backend/app/learning.py`): topics, hours, two free resources and one mini project for each skill. Run `python3 tools/check_links.py` now and then to find dead links.
+- **AI review**: a written resume review, shown only when `ANTHROPIC_API_KEY` is set. It never changes the score.
+- **Community board**: off until a person picks a nickname. Others see nickname, target role, score, improvement and weeks done, never the name, email or resume. Averages appear only for 5 or more people. Progress is self-reported. Add nickname reporting and moderation before a public launch.
+
 ## Upgrading from JobPath 1
 Point `DATABASE_URL` at the old database. New tables and columns are added at startup and existing applications appear on the board.
 

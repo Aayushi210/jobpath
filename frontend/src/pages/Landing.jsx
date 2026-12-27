@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { RoleList, SkillPicker, saveDraft, useSuggestions } from '../components/Skills'
 
 export default function Landing() {
@@ -28,6 +28,11 @@ export default function Landing() {
         <div className="lane todo"><h2>To do</h2><p>Jobs that match your rules arrive here with a cover letter and your answers ready.</p></div>
         <div className="lane doing"><h2>In progress</h2><p>Open the job page, copy your answers across, attach your resume and submit.</p></div>
         <div className="lane done"><h2>Finished</h2><p>Every application you sent, with follow-up dates and how each one turned out.</p></div>
+      </section>
+      <section className="panel stack">
+        <h2>Not ready for the role yet?</h2>
+        <p>Upload your resume and choose a target role. JobPath scores it, shows what is missing, and gives you a weekly plan with free lessons and mini projects.</p>
+        <div><Link className="btn plain" to="/signup">Get my career plan</Link></div>
       </section>
     </main>
   )

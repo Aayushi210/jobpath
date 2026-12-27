@@ -106,3 +106,29 @@ class FeedFetch(Base):
     key: Mapped[str] = mapped_column(String(200), unique=True)
     ok: Mapped[bool] = mapped_column(Boolean, default=False)
     fetched_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+
+class CareerPlan(Base):
+    __tablename__ = "career_plans"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), unique=True, index=True)
+    target: Mapped[dict] = mapped_column(JSON, default=dict)  # {role, core, plus, from_job}
+    level: Mapped[str] = mapped_column(String(10), default="entry")
+    hours: Mapped[int] = mapped_column(Integer, default=8)
+    weeks: Mapped[int] = mapped_column(Integer, default=8)
+    plan: Mapped[dict] = mapped_column(JSON, default=dict)
+    done: Mapped[list] = mapped_column(JSON, default=list)
+    learned: Mapped[list] = mapped_column(JSON, default=list)  # finished skills carried over from earlier plans
+    start_score: Mapped[int] = mapped_column(Integer, default=0)
+    score: Mapped[int] = mapped_column(Integer, default=0)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+
+class CommunityMember(Base):
+    """Exists only while the person chooses to share. Leaving deletes the row."""
+    __tablename__ = "community_members"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), unique=True, index=True)
+    nickname: Mapped[str] = mapped_column(String(20))
+    nickname_key: Mapped[str] = mapped_column(String(20), unique=True, index=True)
+    joined_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)

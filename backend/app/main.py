@@ -14,10 +14,11 @@ from sqlalchemy.orm import Session
 
 from . import ai, autopilot, kit
 from . import resume as resumes
+from .career_api import router as career_router
 from .db import get_db, upgrade_schema
 from .jobs import clean_links
 from .matching import COUNTRY, evaluate
-from .models import AIUsage, Application, HuntProfile, Resume, StepProgress, User
+from .models import AIUsage, Application, CareerPlan, CommunityMember, HuntProfile, Resume, StepProgress, User
 from .roadmap import ROADMAP, STATUSES, all_step_ids
 from .security import current_user, hash_password, make_token, verify_password
 from .skills import SKILLS, canonical, suggest_roles
@@ -380,7 +381,7 @@ def resume_file(user: User = Depends(current_user), db: Session = Depends(get_db
 @app.delete("/api/me", status_code=204)
 def delete_me(user: User = Depends(current_user), db: Session = Depends(get_db)):
     """Removes the account with everything stored about the person."""
-    for m in (Application, StepProgress, AIUsage, HuntProfile, Resume):
+    for m in (Application, StepProgress, AIUsage, HuntProfile, Resume, CareerPlan, CommunityMember):
         db.execute(delete(m).where(m.user_id == user.id))
     db.delete(user)
     db.commit()
@@ -489,6 +490,9 @@ def ai_run(body: AIIn, user: User = Depends(current_user), db: Session = Depends
 @app.get("/api/health")
 def health():
     return {"ok": True}
+
+
+app.include_router(career_router)
 
 
 # ---------- serve built frontend (production) ----------
