@@ -105,3 +105,5 @@ progress { accent-color:var(--done); width:200px; margin-right:8px; }
   .answers div { grid-template-columns:1fr auto; gap:2px 12px; } .answers dt { grid-column:1/-1; }
 }
 .fresh { color:var(--done); font-weight:600; }
+.demobar { max-width:none; background:var(--todo); padding:8px 24px; text-align:center; font-weight:500; }
+.hero .btn.big { margin-top:24px; font-size:1.2rem; padding:12px 24px; }

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
-import { api } from '../api'
+import { DEMO, api } from '../api'
 import JobPanel, { OUTCOMES } from '../components/JobPanel'
 import AddJob from '../components/AddJob'
 
@@ -123,7 +123,7 @@ function RunNote({ hunt, running }) {
     <details className="runnote">
       <summary>{r.added ? `Added ${r.added} ${r.added === 1 ? 'job' : 'jobs'} to To do` : 'No new matches'} after checking {r.checked} on {when}.{r.held > 0 && ` ${r.held} more are waiting because of your daily limit.`}{down.length > 0 && ` ${down.join(' and ')} could not be reached.`}</summary>
       {r.skipped.length > 0 && <><p>Jobs left out:</p><ul>{r.skipped.map(([why, n]) => <li key={why}><b>{n}</b> {why}</li>)}</ul></>}
-      <p>{hunt.autopilot ? 'JobPath looks again every 6 hours.' : 'Automatic search is off. Turn it on in My profile, under Job rules.'}</p>
+      <p>{DEMO ? 'The full app checks real job sources every 6 hours.' : hunt.autopilot ? 'JobPath looks again every 6 hours.' : 'Automatic search is off. Turn it on in My profile, under Job rules.'}</p>
     </details>
   )
 }

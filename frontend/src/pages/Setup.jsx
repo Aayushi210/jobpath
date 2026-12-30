@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { api, downloadResume } from '../api'
+import { DEMO, api, downloadResume } from '../api'
 import { RoleList, SkillPicker, useCatalog, useSuggestions } from '../components/Skills'
 
 const STEPS = [['skills', 'Skills'], ['roles', 'Roles'], ['resume', 'Resume'], ['answers', 'Questions'], ['rules', 'Job rules']]
@@ -118,7 +118,7 @@ function ResumeStep({ hunt, setHunt, next }) {
   return (
     <div>
       <h1>Add your resume</h1>
-      <p>It is saved to your account so you can download it for each application, and used to fill in the next step.</p>
+      <p>{DEMO ? 'The demo keeps it in this browser only. It reads text files and pasted text, but not the contents of PDF or Word files.' : 'It is saved to your account so you can download it for each application, and used to fill in the next step.'}</p>
       {hunt.resume && (
         <div className="filebar">
           <div><b>{hunt.resume.filename}</b><small>Saved {new Date(hunt.resume.updated_at).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })}</small></div>
@@ -128,7 +128,7 @@ function ResumeStep({ hunt, setHunt, next }) {
       <label className="drop" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); upload(e.dataTransfer.files[0]) }}>
         <input type="file" accept=".pdf,.docx,.txt" disabled={busy} onChange={(e) => { upload(e.target.files[0]); e.target.value = '' }} />
         <b>{busy ? 'Reading your resume…' : hunt.resume ? 'Replace it with another file' : 'Choose a file or drop it here'}</b>
-        <small>PDF, Word (.docx) or text, up to 5 MB</small>
+        <small>PDF, Word (.docx) or text, up to {DEMO ? 2 : 5} MB</small>
       </label>
       <details>
         <summary>Paste the text instead</summary>
@@ -159,7 +159,7 @@ function AnswerStep({ hunt, save, busy, email }) {
   return (
     <form onSubmit={(e) => { e.preventDefault(); save({ answers: a }) }}>
       <h1>Answer these once</h1>
-      <p>Most application forms ask the same questions. Your answers will be ready to copy for every job. Emails will show {email}.</p>
+      <p>Most application forms ask the same questions. Your answers will be ready to copy for every job.{!DEMO && ` Emails will show ${email}.`}</p>
       <div className="fields">
         <label>Full name<input required value={a.name || ''} onChange={set('name')} autoComplete="name" /></label>
         {catalog.questions.map((q) => (
@@ -217,9 +217,9 @@ function RuleStep({ hunt, save, busy }) {
         <label>Most new jobs per day<input type="number" min="1" max="50" required value={r.per_day} onChange={(e) => setR({ ...r, per_day: e.target.value })} /></label>
         <label className="wide">Companies or words to skip, separated by commas<input value={r.exclude} onChange={(e) => setR({ ...r, exclude: e.target.value })} placeholder="Your current employer, internship" /></label>
       </div>
-      <label className="check"><input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} />Look for new jobs every 6 hours</label>
+      {!DEMO && <label className="check"><input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} />Look for new jobs every 6 hours</label>}
       <p className="muted">JobPath prepares applications but never sends them. Jobs that don’t state pay or experience are kept and marked, so you can decide.</p>
-      <button className="btn" disabled={busy || !r.modes.length}>{busy ? 'Saving…' : hunt.setup_done ? 'Save' : 'Save and find jobs'}</button>
+      <button className="btn" disabled={busy || !r.modes.length}>{busy ? 'Saving…' : hunt.setup_done ? 'Save' : DEMO ? 'Save and see sample jobs' : 'Save and find jobs'}</button>
     </form>
   )
 }
@@ -230,10 +230,10 @@ function DeleteAccount({ onDeleted }) {
   return (
     <div className="danger">
       {sure ? (
-        <><p>This removes your resume, answers and board for good.</p>
-          <button className="btn red" onClick={() => api('/me', { method: 'DELETE' }).then(onDeleted).catch((e) => setError(e.message))}>Delete my account</button>{' '}
+        <><p>This removes your resume, answers and board {DEMO ? 'from this browser' : 'for good'}.</p>
+          <button className="btn red" onClick={() => api('/me', { method: 'DELETE' }).then(onDeleted).catch((e) => setError(e.message))}>{DEMO ? 'Delete my demo data' : 'Delete my account'}</button>{' '}
           <button className="btn plain" onClick={() => setSure(false)}>Keep it</button>{error && <p className="error">{error}</p>}</>
-      ) : <button className="link quiet" onClick={() => setSure(true)}>Delete my account</button>}
+      ) : <button className="link quiet" onClick={() => setSure(true)}>{DEMO ? 'Delete my demo data' : 'Delete my account'}</button>}
     </div>
   )
 }

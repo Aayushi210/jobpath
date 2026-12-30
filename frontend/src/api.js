@@ -1,4 +1,8 @@
-const TOKEN_KEY = 'jobpath_token'
+// The public demo page has no server: requests are answered in the browser by src/demo.
+export const DEMO = import.meta.env.MODE === 'demo'
+const demo = import.meta.env.MODE === 'demo' ? import('./demo/server') : null
+
+const TOKEN_KEY = DEMO ? 'jobpath_demo_open' : 'jobpath_token'
 
 export const getToken = () => localStorage.getItem(TOKEN_KEY)
 export const setToken = (t) => (t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY))
@@ -27,12 +31,13 @@ async function send(path, { method = 'GET', body } = {}) {
 }
 
 export async function api(path, opts) {
+  if (DEMO) return (await demo).demoApi(path, opts)
   const res = await send(path, opts)
   return res.status === 204 ? null : res.json()
 }
 
 export async function downloadResume(filename) {
-  const blob = await (await send('/resume/file')).blob()
+  const blob = DEMO ? await (await demo).demoResumeFile() : await (await send('/resume/file')).blob()
   const a = document.createElement('a')
   a.href = URL.createObjectURL(blob)
   a.download = filename === 'Pasted resume' ? 'resume.txt' : filename

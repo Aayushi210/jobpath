@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { NavLink, Navigate, Route, Routes, useNavigate } from 'react-router-dom'
-import { api, getToken, setToken } from './api'
+import { DEMO, api, getToken, setToken } from './api'
 import { takeDraft } from './components/Skills'
 import Landing from './pages/Landing'
 import Auth from './pages/Auth'
@@ -48,29 +48,37 @@ export default function App() {
   if (loading) return <p className="center muted">Loading…</p>
   if (error) return <div className="center"><p className="error">{error}</p><button className="btn" onClick={() => location.reload()}>Try again</button></div>
 
-  const page = (el) => (user && hunt ? el : <Navigate to="/login" />)
+  async function startDemo({ sample, draft }) {
+    if (sample) await api('/demo/seed', { method: 'POST' })
+    else await api('/hunt', { method: 'PUT', body: draft })
+    setToken('demo')
+    navigate((await load()).setup_done ? '/app' : '/app/setup')
+  }
+
+  const page = (el) => (user && hunt ? el : <Navigate to={DEMO ? '/' : '/login'} />)
   const home = hunt?.setup_done ? '/app' : '/app/setup'
   return (
     <>
+      {DEMO && <p className="demobar">This is a demo with made-up jobs. What you enter stays in this browser and is not sent anywhere.</p>}
       <header className="topbar">
         <NavLink to={user ? home : '/'} className="brand">JobPath</NavLink>
         {user ? (
           <nav aria-label="Main">
             <NavLink to="/app" end>Board</NavLink>
             <NavLink to="/app/search">Search job sites</NavLink>
-            <NavLink to="/app/writing">Writing help</NavLink>
+            {!DEMO && <NavLink to="/app/writing">Writing help</NavLink>}
             <NavLink to="/app/guide">Guide</NavLink>
             <NavLink to="/app/setup">My profile</NavLink>
-            <button className="link quiet" onClick={logout}>Log out</button>
+            <button className="link quiet" onClick={logout}>{DEMO ? 'Leave demo' : 'Log out'}</button>
           </nav>
-        ) : (
+        ) : !DEMO && (
           <nav aria-label="Main"><NavLink to="/login">Log in</NavLink></nav>
         )}
       </header>
       <Routes>
-        <Route path="/" element={user ? <Navigate to={home} /> : <Landing />} />
-        <Route path="/login" element={user ? <Navigate to={home} /> : <Auth key="login" mode="login" onAuth={onAuth} />} />
-        <Route path="/signup" element={user ? <Navigate to={home} /> : <Auth key="signup" mode="signup" onAuth={onAuth} />} />
+        <Route path="/" element={user ? <Navigate to={home} /> : <Landing startDemo={DEMO ? startDemo : null} />} />
+        <Route path="/login" element={user || DEMO ? <Navigate to={home} /> : <Auth key="login" mode="login" onAuth={onAuth} />} />
+        <Route path="/signup" element={user || DEMO ? <Navigate to={home} /> : <Auth key="signup" mode="signup" onAuth={onAuth} />} />
         <Route path="/app" element={page(hunt?.setup_done ? <Board hunt={hunt} setHunt={setHunt} /> : <Navigate to="/app/setup" />)} />
         <Route path="/app/setup" element={page(<Setup hunt={hunt} setHunt={setHunt} email={user?.email} onDeleted={logout} />)} />
         <Route path="/app/search" element={page(<JobFinder hunt={hunt} />)} />

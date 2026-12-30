@@ -1,5 +1,7 @@
 # JobPath 2
 
+**Try the demo: https://aayushi210.github.io/jobpath/**. It runs in your browser with made-up jobs. Real job listings, accounts and AI writing need the full app below.
+
 Finds jobs that fit your skills and rules, prepares each application, and tracks them on a To do / In progress / Finished board. You press Apply on the employer's page; JobPath never submits anything.
 
 **Stack:** FastAPI + SQLAlchemy (SQLite by default), React (Vite), Claude API for AI writing (optional).
@@ -44,6 +46,9 @@ Skills and roles live in `backend/app/skills.py`; add to those lists to cover mo
 
 ## Upgrading from JobPath 1
 Point `DATABASE_URL` at the old database. New tables and columns are added at startup and existing applications appear on the board.
+
+## The demo page
+GitHub Pages serves `docs/`, a browser-only build with no server. After changing the frontend run `npm run build:demo` in `frontend`. After changing skills, roles, questions or the guide in the backend, run `python3 tools/export_demo_data.py` first.
 
 ## Tests
 `cd backend && python3 -m pytest -q`
